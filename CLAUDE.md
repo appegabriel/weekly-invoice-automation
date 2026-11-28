@@ -16,7 +16,10 @@ comments, commit messages and the invoice itself in English.
 - `invoicer/__main__.py` – CLI: `python -m invoicer [--date] [--send]`; `cli()` hides
   exception details in GitHub Actions.
 - `config.example.yml` – fake data showing every config field.
-- `.github/workflows/weekly-invoice.yml` – Friday schedule + manual run button.
+- `invoicer/wait.py` – sleeps until the send time in slices (hosted jobs stop at 6 h);
+  `--slices 0` is the guard that refuses to send early.
+- `.github/workflows/weekly-invoice.yml` – starts Fri ~02:17 Sydney, waits until 07:00, sends.
+  Manual run inputs: `date`, `send`, `mode` (auto/test/live), `send_at` (Sydney time, ≤34 h ahead).
 - `.github/workflows/keepalive.yml` – empty commit + issue after 45 days without commits
   (GitHub disables schedules in public repos after 60 quiet days).
 - `tests/` – pytest. `test_second_invoice_of_november_2026` is the golden test (fake salary).

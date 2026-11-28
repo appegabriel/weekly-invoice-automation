@@ -52,6 +52,10 @@ python -m invoicer --send
   in GitHub Actions it prints only the error type, because error messages can quote
   config values (tested in `tests/test_cli.py`).
 - **Safe rollout.** `SEND_MODE=test` sends only to me until I switch it to `live`.
+- **On time, even when GitHub is late.** Scheduled runs often start hours late, so the run
+  starts in the small hours of Friday and waits until 07:00 Sydney (`invoicer/wait.py`).
+  The same mechanism sends a one-off invoice at a chosen time: **Run workflow** with
+  `send_at` (up to 34 hours ahead), split into waits that fit GitHub's 6-hour job limit.
 - **It does not stop silently.** GitHub turns off scheduled workflows in public repositories
   after 60 days without commits. A weekly keepalive job commits before that happens and
   opens an issue so I get an e-mail.

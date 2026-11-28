@@ -2,9 +2,10 @@ name: Weekly invoice
 
 on:
   schedule:
-    # Thursday 20:00 UTC = Friday 07:00 in Sydney during daylight saving (AEDT),
-    # Friday 06:00 the rest of the year (AEST). GitHub may start it a few minutes late.
-    - cron: "0 20 * * 4"
+    # GitHub often starts scheduled runs hours late, busiest on the hour. So the run
+    # starts early on Friday in Sydney (15:17 UTC Thursday = 02:17 AEDT / 01:17 AEST)
+    # and then waits until 07:00 Sydney before sending.
+    - cron: "17 15 * * 4"
   workflow_dispatch:
     inputs:
       date:
@@ -14,9 +15,34 @@ on:
         description: "E-mail the invoice"
         type: boolean
         default: false
+      mode:
+        description: "auto = SEND_MODE variable; test = only me; live = the client, me in copy"
+        type: choice
+        options: [auto, test, live]
+        default: auto
+      send_at:
+        description: "Send at this Sydney time, YYYY-MM-DD HH:MM, up to 34 h ahead (empty = now)"
+        required: false
+
+env:
+  SEND_AT: ${{ github.event_name == 'schedule' && '07:00' || inputs.send_at }}
 
 jobs:
+  wait:
+    # Hosted jobs stop after 6 h, so a long wait is split into slices run one after another.
+    strategy:
+      max-parallel: 1
+      matrix:
+        slice: ${{ fromJSON((github.event_name == 'schedule' || inputs.send_at != '') && '[1,2,3,4,5,6]' || '[1]') }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 355
+    steps:
+      - uses: actions/checkout@v4
+      - name: Wait for the send time
+        run: python3 -m invoicer.wait --at "$SEND_AT" --slices 6
+
   invoice:
+    needs: wait
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -25,12 +51,14 @@ jobs:
           python-version: "3.12"
           cache: pip
       - run: pip install -r requirements.txt
+      - name: Check it is time
+        run: python -m invoicer.wait --at "$SEND_AT" --slices 0
       - name: Build and send invoice
         env:
           INVOICE_CONFIG: ${{ secrets.INVOICE_CONFIG }}
           SMTP_USER: ${{ secrets.SMTP_USER }}
           SMTP_PASSWORD: ${{ secrets.SMTP_PASSWORD }}
-          SEND_MODE: ${{ vars.SEND_MODE || 'test' }}
+          SEND_MODE: ${{ (inputs.mode == 'live' || inputs.mode == 'test') && inputs.mode || vars.SEND_MODE || 'test' }}
           INV_DATE: ${{ inputs.date }}
           DO_SEND: ${{ github.event_name == 'schedule' || inputs.send }}
         run: |
