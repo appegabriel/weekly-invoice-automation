@@ -1,5 +1,7 @@
 # Weekly invoice automation
 
+*by Gabriel Brito Appe · [case study](docs/case-study.md)*
+
 Every Friday at 7 am (Sydney time) a GitHub Actions job builds my weekly contractor
 invoice as a PDF and e-mails it to the client. No server, no database, no manual
 steps, and no personal or client data in this repository.
@@ -84,3 +86,11 @@ No code changes are needed.
 
 ## Tech
 Python 3.12 · reportlab · PyYAML · pytest · GitHub Actions (cron, secrets, variables) · Gmail SMTP
+
+## Author
+Designed, built and operated by **Gabriel Brito Appe**
+([github.com/appegabriel](https://github.com/appegabriel)), from gathering the
+requirements to running it in production. The full write-up, with requirements,
+design decisions and timeline, is in the [case study](docs/case-study.md).
+
+© 2026 Gabriel Brito Appe. All rights reserved. See [LICENSE](LICENSE).

@@ -37,7 +37,7 @@ email:
   to: [owner@example.com]       # used when SEND_MODE=live
   cc: [jane@example.com]        # always gets a copy
   test_to: [jane@example.com]   # used when SEND_MODE=test
-  subject: "Invoice {number} - {supplier} - {period}"
+  subject: "Invoice {number} - {supplier}"   # the period goes in the body
   body: |
     Hi,
 
