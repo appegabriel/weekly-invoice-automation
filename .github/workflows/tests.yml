@@ -9,9 +9,15 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0   # the privacy check reads every commit author
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
           cache: pip
       - run: pip install -r requirements.txt
       - run: python -m pytest -q
+      - name: Privacy check
+        run: python scripts/check_privacy.py
+        env:
+          INVOICE_CONFIG: ${{ secrets.INVOICE_CONFIG }}

@@ -7,3 +7,7 @@ __pycache__/
 *.pdf
 # Private handoff notes (contain real figures)
 START-HERE.md
+# Local notes for other businesses: never commit them to this public repo.
+collections/
+order-intake/
+website/
