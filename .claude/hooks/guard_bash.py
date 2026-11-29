@@ -26,6 +26,13 @@ SECRET_PATTERNS = {
     "gmail address": re.compile(r"[A-Za-z0-9._%+\-]+@gmail\.com", re.IGNORECASE),
 }
 
+# Outward-facing commands that need Gabriel's confirmation. settings.json covers them for the
+# Bash tool with permissions.ask; this covers every other shell tool (e.g. PowerShell).
+NEEDS_CONFIRMATION = re.compile(
+    r"\bgit\b[^;&|]*\bpush\b"
+    r"|\bgh\s+(repo\s+(create|edit|delete)|pr\s+(create|merge)|workflow\s+run|secret\s+set|release\s+create)\b"
+)
+
 FORCE_PUSH = re.compile(r"\bgit\b[^;&|]*\bpush\b[^;&|]*(\s--force(-with-lease)?\b|\s-f\b|\s\+\S)")
 GIT_COMMIT = re.compile(r"\bgit\b[^;&|]*\bcommit\b")
 
@@ -105,6 +112,13 @@ def main() -> int:
     if message:
         print(message, file=sys.stderr)
         return 2
+    if payload.get("tool_name") != "Bash" and NEEDS_CONFIRMATION.search(command):
+        print(json.dumps({"hookSpecificOutput": {
+            "hookEventName": "PreToolUse",
+            "permissionDecision": "ask",
+            "permissionDecisionReason": "Outward-facing command (push, repo, PR, workflow or "
+                                        "secret): Gabriel confirms each one.",
+        }}))
     return 0
 
 
